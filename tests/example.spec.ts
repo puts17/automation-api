@@ -1,18 +1,35 @@
-import { test, expect } from '@playwright/test';
+import {test, expect} from '@playwright/test';
+const baseUrl = "https://jsonplaceholder.typicode.com/posts/1";
 
-test('has title', async ({ page }) => {
-  await page.goto('https://playwright.dev/');
+// test endpoint tersebut dan methode PUT
 
-  // Expect a title "to contain" a substring.
-  await expect(page).toHaveTitle(/Playwright/);
-});
+// step 1 : buat testcases 
+test("test api dengan method PUT", async ({ request }) => {
+  // mengambil data yang ada saat ini
+  const getResponse = await request.get(baseUrl);
+  // validasi status code : 200 (getResponse / data saat ini)
+  expect(getResponse.status()).toBe(200);
+  // existing data
+  const existingData = await getResponse.json();
 
-test('get started link', async ({ page }) => {
-  await page.goto('https://playwright.dev/');
+  // susun payload baru dengan mengganti nama value
+  const payload = {
+    userId: 19,
+    id: 1,
+    title: "Hai kita baru saja mengubah value response endpoint ini",
+    body: "okee ini hasilnya passed"
+  }
 
-  // Click the get started link.
-  await page.getByRole('link', { name: 'Get started' }).click();
+  // kirim put dengan response / payload baru
+  const putResponse = await request.put(baseUrl, {
+    data: payload,
+  });
+  expect(putResponse.status()).toBe(200);
 
-  // Expects page to have a heading with the name of Installation.
-  await expect(page.getByRole('heading', { name: 'Installation' })).toBeVisible();
+  // validasi response payload sudah update
+  const responseBody = await putResponse.json();
+  expect(responseBody.id).toBe(payload.id);
+  expect(responseBody.userId).toBe(payload.userId);
+  expect(responseBody.title).toBe(payload.title);
+  expect(responseBody.body).toBe(payload.body);
 });
